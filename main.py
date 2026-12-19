@@ -2,9 +2,10 @@
 """One Line: Your Wi-Fi Router Finally Confesses.
 
 Writes the router's one-line confession to /output/entry.txt
-(UTF-8, 1-280 characters, single line), creating the output
-directory if needed. A copy is also written to ./entry.txt
-next to this script for local verification.
+(or the path given by the ENTRY_OUTPUT environment variable;
+UTF-8, 1-280 characters, single line), creating the output
+directory if needed. Nothing is written next to this script,
+since the scoring environment mounts the repo read-only.
 
 Validation is strict: the entry must not be empty or
 whitespace-only, must not have leading or trailing whitespace,
@@ -49,9 +50,6 @@ def main() -> int:
     validate(ENTRY)
     output_path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
     write_entry(output_path, ENTRY)
-    local_copy = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-    if os.path.abspath(local_copy) != os.path.abspath(output_path):
-        write_entry(local_copy, ENTRY)
     print(f"Wrote {len(ENTRY)} characters to {output_path}")
     return 0
 
