@@ -5,6 +5,11 @@ Writes the router's one-line confession to /output/entry.txt
 (UTF-8, 1-280 characters, single line), creating the output
 directory if needed. A copy is also written to ./entry.txt
 next to this script for local verification.
+
+Validation is strict: the entry must not be empty or
+whitespace-only, must not have leading or trailing whitespace,
+must not contain control characters (including newlines), and
+must be encodable as UTF-8.
 """
 
 import os
@@ -16,10 +21,17 @@ ENTRY = "I drop you at nine nightly for smart-device group therapy; you're the t
 def validate(text: str) -> None:
     if not text or not text.strip():
         raise ValueError("entry must not be empty or whitespace-only")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
     if len(text) > 280:
         raise ValueError(f"entry is {len(text)} characters, over the 280 limit")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+    for ch in text:
+        code = ord(ch)
+        if code < 0x20 or 0x7F <= code <= 0x9F:
+            raise ValueError(
+                f"entry must be a single line without control characters "
+                f"(found U+{code:04X})"
+            )
     text.encode("utf-8")  # raises if not encodable as UTF-8
 
 
